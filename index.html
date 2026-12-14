@@ -64,9 +64,12 @@
   /* Bloques rotativos: últimas noticias + secciones de logos, en una única pista deslizante */
   .rotor{flex:1;min-height:0;position:relative;padding:14px 24px 24px;display:flex;flex-direction:column;overflow:hidden}
   .rotor::before{content:"";position:absolute;left:24px;right:24px;top:0;height:0;border-top:1px solid var(--linea)}
-  .carrusel{flex:1;min-height:0;display:flex;overflow:hidden;touch-action:pan-y;user-select:none}
+  /* Las diapositivas van pegadas en la pista. Cada una recorta su propio contenido y deja un margen interior
+     de 6 px (el carrusel es 6 px más ancho por cada lado para que el contenido siga alineado): así, el borde o la
+     sombra de una diapositiva vecina nunca se cuela como una línea vertical, ni con escalas fraccionarias. */
+  .carrusel{flex:1;min-height:0;display:flex;overflow:hidden;margin:0 -6px;touch-action:pan-y;user-select:none}
   .pista{display:flex;flex:none;width:100%;height:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
-  .sl{flex:none;width:100%;height:100%;display:flex;flex-direction:column;gap:8px}
+  .sl{flex:none;width:100%;height:100%;display:flex;flex-direction:column;gap:8px;padding:0 6px;box-sizing:border-box;overflow:hidden}
   .sl-logos{gap:12px}
 
   /* Bloque: últimas noticias */
