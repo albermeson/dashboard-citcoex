@@ -61,15 +61,19 @@
   .rango .mn{color:var(--turquesa);font-weight:600}
   .rango .mx{color:var(--carmesi);font-weight:600}
 
-  /* Noticias */
-  .noticias{flex:1;min-height:0;position:relative;padding:14px 24px 24px;display:flex;flex-direction:column;overflow:hidden}
-  .nt-cab{display:flex;justify-content:space-between;align-items:center}
-  .noticias::before{content:"";position:absolute;left:24px;right:24px;top:0;height:0;border-top:1px solid var(--linea)}
+  /* Bloques rotativos: últimas noticias + secciones de logos, en una única pista deslizante */
+  .rotor{flex:1;min-height:0;position:relative;padding:14px 24px 24px;display:flex;flex-direction:column;overflow:hidden}
+  .rotor::before{content:"";position:absolute;left:24px;right:24px;top:0;height:0;border-top:1px solid var(--linea)}
+  .carrusel{flex:1;min-height:0;display:flex;overflow:hidden;touch-action:pan-y;user-select:none}
+  .pista{display:flex;flex:none;width:100%;height:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
+  .sl{flex:none;width:100%;height:100%;display:flex;flex-direction:column;gap:8px}
+  .sl-logos{gap:12px}
+
+  /* Bloque: últimas noticias */
+  .nt-cab{flex:none;display:flex;justify-content:space-between;align-items:center}
   .nt-cab b{color:var(--tinta);font-size:22px;font-weight:700}
   .nt-cab svg{height:58px;width:auto;flex:none}
-  .carrusel{flex:1;min-height:0;display:flex;overflow:hidden;margin-top:8px;touch-action:pan-y;user-select:none}
-  .pista{display:flex;flex:none;width:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
-  .nt{flex:none;width:100%;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .nt{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
   .nt > *{flex:none}
   .nt.c1 p{-webkit-line-clamp:2}
   .nt.c2 p{display:none}
@@ -83,13 +87,21 @@
   .nt-qr{flex:none;width:112px;height:112px;padding:6px;background:#fff;border:1px solid var(--linea);border-radius:14px;corner-shape:squircle}
   .nt-qr svg{display:block;width:100%;height:100%}
   .nt p{font-size:16px;line-height:1.35;color:var(--apple-etiqueta-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .puntos{display:flex;justify-content:center;align-items:center;gap:8px;height:14px;margin-top:6px}
+  .nt.nueva time{color:var(--carmesi)}
+  .nt.nueva span::before{content:"Nueva";display:inline-block;margin-right:8px;padding:0 8px;border-radius:10px;background:var(--carmesi);color:#fff;font-size:13px;font-weight:600;vertical-align:3px}
+  .nt-vacio{flex:none;width:100%;font-size:18px;color:var(--apagado);align-self:center;text-align:center}
+
+  /* Bloque: secciones de logos */
+  .em-tit{flex:none;text-align:center;color:var(--tinta);font-size:22px;font-weight:700;line-height:30px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .em-rej{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--filas),minmax(0,1fr));gap:12px}
+  .em-cel{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px;background:#fff;border:1px solid var(--linea);border-radius:20px;corner-shape:squircle;box-shadow:0 1px 2px rgba(34,30,32,.04),0 6px 16px -8px rgba(0,159,174,.18)}
+  .em-cel.vacia{visibility:hidden}
+  .em-cel img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+
+  .puntos{display:flex;justify-content:center;align-items:center;gap:8px;height:14px;margin-top:10px}
   .puntos i{width:8px;height:8px;border-radius:4px;background:var(--linea);transition:width .3s,background .3s}
   .puntos i.act{width:22px;background:var(--turquesa)}
   @media (prefers-reduced-motion:reduce){.pista,.puntos i{transition:none}}
-  .nt.nueva time{color:var(--carmesi)}
-  .nt.nueva span::before{content:"Nueva";display:inline-block;margin-right:8px;padding:0 8px;border-radius:10px;background:var(--carmesi);color:#fff;font-size:13px;font-weight:600;vertical-align:3px}
-  .nt-vacio{flex:none;width:100%;font-size:18px;color:var(--apagado);align-self:center}
 
   .estado{position:absolute;right:24px;bottom:6px;font-size:11px;color:var(--apagado)}
 </style>
@@ -174,7 +186,7 @@
     </div>
   </section>
 
-  <section class="noticias">
+  <template id="tpl-cab">
     <div class="nt-cab"><b>Últimas noticias</b><svg role="img" aria-label="AenVerde" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225.32 206.57">
   <defs>
     <style>
@@ -197,7 +209,9 @@
     </g>
   </g>
 </svg></div>
-    <div class="carrusel" id="carrusel"><div class="pista" id="pista"><div class="nt-vacio">Cargando noticias…</div></div></div>
+  </template>
+  <section class="rotor">
+    <div class="carrusel" id="carrusel"><div class="pista" id="pista"><div class="nt-vacio">Cargando…</div></div></div>
     <div class="puntos" id="puntos"></div>
   </section>
 
@@ -422,19 +436,41 @@ async function clima(){
 }
 clima(); setInterval(clima, REFRESCO_MIN*60*1000);
 
-/* ====== NOTICIAS ====== */
-// noticias.json lo genera y actualiza automáticamente GitHub Actions a partir del feed de aenverde.es
+/* ====== ROTACIÓN DE BLOQUES: noticias + secciones de logos ====== */
+// El área inferior es una única pista deslizante con varios bloques, uno detrás de otro:
+//   1) Últimas noticias  (noticias.json, lo genera GitHub Actions a partir del feed de aenverde.es)
+//   2) Secciones de logos (se configuran en admin.html y se leen de logos.json o del navegador)
+// Al llegar a la última diapositiva de un bloque se desliza al siguiente; tras el último, vuelve a las noticias.
+// Si no hay logos configurados, solo se muestran las noticias (como antes).
 const NOTICIAS_JSON = 'noticias.json';
 const NUM_NOTICIAS = 5, REFRESCO_NOTICIAS_MIN = 10, SEG_POR_NOTICIA = 8;
-let vistas = null, pos = 0, total = 0, temporizador = null;
+// logos.json se genera desde admin.html. Si también hay cambios en este navegador (localStorage), gana lo más reciente.
+const LOGOS_JSON = 'logos.json', LS_KEY = 'coexphal.logos.v1', REFRESCO_LOGOS_MIN = 10;
+const TIMEOUT_CARGA_MS = 8000;
 const pista = document.getElementById('pista');
 const puntos = document.getElementById('puntos');
+const carrusel = document.getElementById('carrusel');
 
+let slides = [], pos = 0, total = 0, temporizador = null, firma = null, bloqueActual = null;
+let noticiasLista = null, noticiasError = false, vistas = null, configLogos = null;
+let cargadoNoticias = false, cargadoLogos = false;
+
+/* --- pista deslizante --- */
+function actualizarPuntos(){
+  const i = total ? pos % total : 0, b = slides[i] ? slides[i].bloque : null;
+  if(b !== bloqueActual){                      // los puntos muestran solo las diapositivas del bloque actual
+    bloqueActual = b;
+    const n = slides.filter(s => s.bloque === b).length;
+    puntos.replaceChildren(...(n > 1 ? Array.from({length:n}, () => document.createElement('i')) : []));
+  }
+  const k = slides.slice(0, i).filter(s => s.bloque === b).length;
+  [...puntos.children].forEach((d, j) => d.classList.toggle('act', j === k));
+}
 function mover(p, animar = true){
   pista.style.transition = animar ? '' : 'none';
   pista.style.transform = `translateX(-${p * 100}%)`;
   pos = p;
-  [...puntos.children].forEach((d, k) => d.classList.toggle('act', k === pos % total));
+  actualizarPuntos();
   if(!animar){ void pista.offsetWidth; pista.style.transition = ''; }
 }
 function siguiente(){
@@ -449,16 +485,15 @@ function anterior(){
   mover(pos - 1);
   programar();
 }
-function programar(){
-  clearInterval(temporizador);
-  if(total > 1) temporizador = setInterval(siguiente, SEG_POR_NOTICIA * 1000);
+function programar(){                   // cada diapositiva dura lo que indica su bloque/sección
+  clearTimeout(temporizador);
+  if(total > 1) temporizador = setTimeout(siguiente, slides[pos % total].seg * 1000);
 }
 // Al terminar el desplazamiento hasta el duplicado final, se vuelve a la primera sin que se note
 pista.addEventListener('transitionend', e => { if(e.target === pista && pos === total) mover(0, false); });
 
 // Deslizar con el dedo o el ratón
 let x0 = null;
-const carrusel = document.getElementById('carrusel');
 carrusel.addEventListener('pointerdown', e => { x0 = e.clientX; });
 carrusel.addEventListener('pointerup', e => {
   if(x0 === null) return;
@@ -467,6 +502,7 @@ carrusel.addEventListener('pointerup', e => {
 });
 carrusel.addEventListener('pointercancel', () => { x0 = null; });
 
+/* --- bloque: noticias --- */
 function crearNoticia(x, nueva){
   const d = document.createElement('div'); d.className = 'nt' + (nueva ? ' nueva' : '');
   const t = document.createElement('time');
@@ -524,35 +560,122 @@ function ajustarNoticias(){
 }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarNoticias());
 // El alto disponible cambia si el bloque del clima crece (descripción más larga) o al cargar la fuente
-if(typeof ResizeObserver !== 'undefined') new ResizeObserver(() => ajustarNoticias()).observe(document.getElementById('carrusel'));
-function mensaje(texto){
-  if(total) return;   // si ya hay noticias en pantalla, se conservan
-  pista.replaceChildren(Object.assign(document.createElement('div'), {className:'nt-vacio', textContent:texto}));
+if(typeof ResizeObserver !== 'undefined') new ResizeObserver(() => ajustarNoticias()).observe(carrusel);
+
+function slideNoticia(x){
+  const d = document.createElement('div'); d.className = 'sl sl-nt';
+  d.append(document.getElementById('tpl-cab').content.cloneNode(true), crearNoticia(x, x.nueva));
+  return d;
 }
 
-async function noticias(){
-  let lista;
+/* --- bloque: secciones de logos --- */
+function slideLogos(s, p, mapa){
+  const d = document.createElement('div'); d.className = 'sl sl-logos';
+  if(s.titulo){ const t = document.createElement('div'); t.className = 'em-tit'; t.textContent = s.titulo; d.append(t); }
+  const rej = document.createElement('div'); rej.className = 'em-rej';
+  rej.style.setProperty('--cols', s.columnas); rej.style.setProperty('--filas', s.filas);
+  for(let i = 0; i < s.columnas * s.filas; i++){
+    const l = mapa.get(p[i]);
+    const cel = document.createElement('div'); cel.className = 'em-cel' + (l ? '' : ' vacia');
+    if(l){ const im = new Image(); im.src = l.src; im.alt = l.nombre || ''; im.draggable = false; cel.append(im); }
+    rej.append(cel);
+  }
+  d.append(rej);
+  return d;
+}
+
+/* --- carga de datos --- */
+async function pedir(url){
+  const ctl = new AbortController(), corte = setTimeout(() => ctl.abort(), TIMEOUT_CARGA_MS);
   try{
-    const r = await fetch(NOTICIAS_JSON + '?t=' + Date.now(), {cache:'no-store'});
+    const r = await fetch(url + '?t=' + Date.now(), {cache:'no-store', signal:ctl.signal});
     if(!r.ok) throw new Error('HTTP ' + r.status);
-    lista = (await r.json()).items.map(x => ({id:x.id, titulo:x.titulo, fecha:new Date(x.fecha), imagen:x.imagen || '', descripcion:x.descripcion || '', enlace:x.enlace || ''}));
-  }catch(e){ return mensaje('No se han podido cargar las noticias.'); }
-  if(!lista.length) return mensaje('Todavía no hay noticias.');
+    return await r.json();
+  }finally{ clearTimeout(corte); }
+}
+async function cargarNoticias(){
+  try{
+    let lista = (await pedir(NOTICIAS_JSON)).items.map(x => ({id:x.id, titulo:x.titulo, fecha:new Date(x.fecha), imagen:x.imagen || '', descripcion:x.descripcion || '', enlace:x.enlace || ''}));
+    lista.sort((a,b) => (b.fecha||0) - (a.fecha||0));
+    lista = lista.slice(0, NUM_NOTICIAS);
+    lista.forEach(x => { x.nueva = !!vistas && !vistas.has(x.id); });   // la etiqueta «Nueva» solo en refrescos posteriores
+    vistas = new Set([...(vistas||[]), ...lista.map(x => x.id)]);
+    noticiasLista = lista; noticiasError = false;
+  }catch(e){
+    console.warn('Noticias: no se pudieron cargar', e);
+    if(!noticiasLista) noticiasError = true;    // si ya había noticias en pantalla, se conservan
+  }
+  cargadoNoticias = true;
+}
 
-  lista.sort((a,b) => (b.fecha||0) - (a.fecha||0));
-  lista = lista.slice(0, NUM_NOTICIAS);
-  total = lista.length;
+// Formato antiguo (una sola rejilla) -> formato con secciones
+function migrar(o){
+  if(o && !Array.isArray(o.secciones) && Array.isArray(o.paginas))
+    return {...o, v:2, secciones:[{id:'s1', titulo:typeof o.titulo === 'string' ? o.titulo : 'Empresas asociadas',
+      columnas:o.columnas, filas:o.filas, segundos:o.segundos, paginas:o.paginas}]};
+  return o;
+}
+const valida = c => c && Array.isArray(c.logos) && Array.isArray(c.secciones);
+function leerLocal(){
+  try{ const t = localStorage.getItem(LS_KEY); return t ? migrar(JSON.parse(t)) : null; }catch(e){ return null; }
+}
+async function leerRemoto(){
+  try{ return migrar(await pedir(LOGOS_JSON)); }catch(e){ return null; }
+}
+async function cargarLogos(){
+  const cands = [leerLocal(), await leerRemoto()].filter(valida)
+    .sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  configLogos = cands[0] || null;
+  cargadoLogos = true;
+}
 
-  const nodos = lista.map(x => crearNoticia(x, vistas && !vistas.has(x.id)));
-  if(total > 1) nodos.push(crearNoticia(lista[0], vistas && !vistas.has(lista[0].id)));   // duplicado final para el bucle
+/* --- montaje de la pista con todos los bloques --- */
+function diapositivas(){
+  const ds = [];
+  const cfg = configLogos, extra = (cfg && cfg.noticias) || {};
+  if(extra.activo !== false && noticiasLista && noticiasLista.length){
+    const seg = Math.max(3, +extra.segundos || SEG_POR_NOTICIA);
+    noticiasLista.forEach(x => ds.push({bloque:'noticias', seg, build:() => slideNoticia(x)}));
+  }
+  if(cfg){
+    const mapa = new Map(cfg.logos.map(l => [l.id, l]));
+    cfg.secciones.forEach(s => {
+      const sec = {titulo: typeof s.titulo === 'string' ? s.titulo : '',
+        columnas: Math.max(1, +s.columnas || 2), filas: Math.max(1, +s.filas || 4)};
+      const seg = Math.max(3, +s.segundos || 8);
+      (s.paginas || []).filter(p => p.some(id => mapa.has(id)))        // se saltan las páginas vacías
+        .forEach(p => ds.push({bloque:'sec:' + s.id, seg, build:() => slideLogos(sec, p, mapa)}));
+    });
+  }
+  return ds;
+}
+function reconstruir(){
+  const f = JSON.stringify([noticiasLista, configLogos, cargadoNoticias && cargadoLogos]);
+  if(f === firma) return;                       // sin cambios: no reiniciar la rotación
+  firma = f;
+  clearTimeout(temporizador);
+  const ds = diapositivas();
+  slides = ds; total = ds.length; bloqueActual = null;
+  if(!total){
+    const txt = !(cargadoNoticias && cargadoLogos) ? 'Cargando…'
+      : noticiasError ? 'No se han podido cargar las noticias.' : 'Todavía no hay contenido.';
+    pista.replaceChildren(Object.assign(document.createElement('div'), {className:'nt-vacio', textContent:txt}));
+    puntos.replaceChildren(); mover(0, false);
+    return;
+  }
+  const nodos = ds.map(d => d.build());
+  if(total > 1) nodos.push(ds[0].build());      // duplicado final para el bucle infinito
   pista.replaceChildren(...nodos);
   ajustarNoticias();
-  puntos.replaceChildren(...lista.map(() => document.createElement('i')));
   mover(Math.min(pos % total, total - 1), false);
   programar();
-  vistas = new Set([...(vistas||[]), ...lista.map(x => x.id)]);
 }
-noticias(); setInterval(noticias, REFRESCO_NOTICIAS_MIN*60*1000);
+
+// Primera carga: se espera a las dos fuentes para no recolocar la rotación a mitad
+Promise.all([cargarNoticias(), cargarLogos()]).then(reconstruir);
+setInterval(async () => { await cargarNoticias(); reconstruir(); }, REFRESCO_NOTICIAS_MIN*60*1000);
+setInterval(async () => { await cargarLogos(); reconstruir(); }, REFRESCO_LOGOS_MIN*60*1000);
+addEventListener('storage', e => { if(e.key === LS_KEY) cargarLogos().then(reconstruir); });   // cambios hechos desde admin.html en este navegador
 </script>
 </body>
 </html>
