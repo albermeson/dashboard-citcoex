@@ -44,7 +44,7 @@
 
 
   /* Reloj (izquierda) y tiempo (derecha) en dos marcos */
-  .bloque{flex:none;display:flex;flex-direction:column;gap:12px;padding:16px 24px}
+  .bloque{flex:none;display:flex;flex-direction:column;gap:12px;padding:22px 0 16px}
   /* Estilo Apple: solo trazo, sin relleno, esquinas continuas (squircle) */
   .marco{border:1px solid var(--linea);box-shadow:0 1px 2px rgba(34,30,32,.04),0 6px 16px -6px rgba(0,159,174,.18),0 12px 28px -12px rgba(34,30,32,.12);border-radius:24px;corner-shape:squircle;display:flex;flex-direction:column;justify-content:center}
   .marco-reloj{flex:none;min-width:0;align-items:center;padding:14px 10px}
@@ -62,21 +62,24 @@
   .rango .mx{color:var(--carmesi);font-weight:600}
 
   /* Bloques rotativos: últimas noticias + secciones de logos, en una única pista deslizante */
-  .rotor{flex:1;min-height:0;position:relative;padding:14px 24px 24px;display:flex;flex-direction:column;overflow:hidden}
-  .rotor::before{content:"";position:absolute;left:24px;right:24px;top:0;height:0;border-top:1px solid var(--linea)}
-  /* Las diapositivas van pegadas en la pista. Cada una recorta su propio contenido y deja un margen interior
-     de 6 px (el carrusel es 6 px más ancho por cada lado para que el contenido siga alineado): así, el borde o la
-     sombra de una diapositiva vecina nunca se cuela como una línea vertical, ni con escalas fraccionarias. */
-  .carrusel{flex:1;min-height:0;display:flex;overflow:hidden;margin:0 -6px;touch-action:pan-y;user-select:none}
+  .rotor{flex:1;min-height:0;position:relative;padding:0 24px 24px;display:flex;flex-direction:column;overflow:hidden}
+  /* Bajo la cabecera hay una pista deslizante de pantallas completas (inicio + páginas de logos).
+     Cada pantalla recorta su contenido y deja 16 px de margen interior (el carrusel es 16 px más ancho por cada
+     lado, así el contenido sigue alineado): el borde o la sombra de la pantalla vecina nunca se cuela como una
+     línea vertical, ni con escalas fraccionarias. */
+  .carrusel{flex:1;min-height:0;display:flex;overflow:hidden;margin:0 -16px;touch-action:pan-y;user-select:none}
   .pista{display:flex;flex:none;width:100%;height:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
-  .sl{flex:none;width:100%;height:100%;display:flex;flex-direction:column;gap:8px;padding:0 6px;box-sizing:border-box;overflow:hidden}
-  .sl-logos{gap:12px}
+  .sl{flex:none;width:100%;height:100%;display:flex;flex-direction:column;padding:0 16px;box-sizing:border-box;overflow:hidden}
 
-  /* Bloque: últimas noticias */
+  /* Pantalla de inicio: reloj + tiempo y, debajo, las últimas noticias con su propio carrusel */
+  .nt-zona{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--linea);padding-top:14px}
+  .nt-carrusel{flex:1;min-height:0;display:flex;overflow:hidden;margin:8px -6px 0;touch-action:pan-y;user-select:none}
+  .nt-pista{display:flex;flex:none;width:100%;transition:transform .7s cubic-bezier(.65,0,.35,1)}
+
   .nt-cab{flex:none;display:flex;justify-content:space-between;align-items:center}
   .nt-cab b{color:var(--tinta);font-size:22px;font-weight:700}
   .nt-cab svg{height:58px;width:auto;flex:none}
-  .nt{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .nt{flex:none;width:100%;box-sizing:border-box;padding:0 6px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:8px}
   .nt > *{flex:none}
   .nt.c1 p{-webkit-line-clamp:2}
   .nt.c2 p{display:none}
@@ -94,17 +97,18 @@
   .nt.nueva span::before{content:"Nueva";display:inline-block;margin-right:8px;padding:0 8px;border-radius:10px;background:var(--carmesi);color:#fff;font-size:13px;font-weight:600;vertical-align:3px}
   .nt-vacio{flex:none;width:100%;font-size:18px;color:var(--apagado);align-self:center;text-align:center}
 
-  /* Bloque: secciones de logos */
+  /* Pantallas de logos: título y rejilla ocupan todo el alto disponible */
+  .sl-logos{gap:12px;padding-top:12px}
   .em-tit{flex:none;text-align:center;color:var(--tinta);font-size:22px;font-weight:700;line-height:30px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .em-rej{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--filas),minmax(0,1fr));gap:12px}
-  .em-cel{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px;background:#fff;border:1px solid var(--linea);border-radius:20px;corner-shape:squircle;box-shadow:0 1px 2px rgba(34,30,32,.04),0 6px 16px -8px rgba(0,159,174,.18)}
+  .em-rej{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--filas),minmax(0,1fr));gap:var(--gap,12px)}
+  .em-cel{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:max(4px,min(14px,9%));background:#fff;border:1px solid var(--linea);border-radius:min(20px,18%);corner-shape:squircle;box-shadow:0 1px 2px rgba(34,30,32,.04),0 4px 12px -6px rgba(0,159,174,.18),0 8px 18px -10px rgba(34,30,32,.12)}
   .em-cel.vacia{visibility:hidden}
   .em-cel img{display:block;max-width:100%;max-height:100%;object-fit:contain}
 
   .puntos{display:flex;justify-content:center;align-items:center;gap:8px;height:14px;margin-top:10px}
   .puntos i{width:8px;height:8px;border-radius:4px;background:var(--linea);transition:width .3s,background .3s}
   .puntos i.act{width:22px;background:var(--turquesa)}
-  @media (prefers-reduced-motion:reduce){.pista,.puntos i{transition:none}}
+  @media (prefers-reduced-motion:reduce){.pista,.nt-pista,.puntos i{transition:none}}
 
   .estado{position:absolute;right:24px;bottom:6px;font-size:11px;color:var(--apagado)}
 
@@ -116,7 +120,7 @@
   .navidad .nv{display:block}
   .navidad{background:linear-gradient(180deg,#d9f0f3 0%,#eef8fa 22%,#fbfeff 52%,#fff 78%)}
   .navidad .logo{background:transparent;padding-top:14px;position:relative;z-index:1}
-  .navidad .bloque,.navidad .rotor{position:relative;z-index:1}
+  .navidad .rotor{position:relative;z-index:1}
   .navidad .marco{background:#fff}
   #nieve{position:absolute;left:0;top:0;width:100%;height:1032px;pointer-events:none;z-index:0}
   #guirnalda{position:absolute;left:0;top:0;width:100%;height:34px;pointer-events:none;z-index:6;overflow:visible}
@@ -142,7 +146,7 @@
   #stage.ancho .logo{height:130px;padding:0 48px}
   #stage.ancho .logo::after{left:48px;right:48px}
   #stage.ancho .logo svg{max-height:84px}
-  #stage.ancho .bloque{flex-direction:row;gap:16px;padding:20px 48px}
+  #stage.ancho .bloque{flex-direction:row;gap:16px;padding:26px 0 20px}
   #stage.ancho .marco{border-radius:28px}
   #stage.ancho .marco-reloj{flex:1;padding:18px 14px}
   #stage.ancho .hora{font-size:104px}
@@ -154,9 +158,9 @@
   #stage.ancho .temp sup{font-size:24px}
   #stage.ancho .desc{font-size:20px}
   #stage.ancho .rango{font-size:18px}
-  #stage.ancho .rotor{padding:20px 48px 26px}
-  #stage.ancho .rotor::before{left:48px;right:48px}
-  #stage.ancho .carrusel{margin:0 -6px}
+  #stage.ancho .rotor{padding:0 48px 26px}
+  #stage.ancho .nt-zona{padding-top:20px}
+  #stage.ancho .sl-logos{padding-top:20px}
   #stage.ancho .nt-cab b{font-size:30px}
   #stage.ancho .nt-cab svg{height:80px}
   #stage.ancho .nt{gap:10px}
@@ -169,10 +173,9 @@
   #stage.ancho .nt-qr{width:132px;height:132px;padding:7px;border-radius:16px}
   #stage.ancho .nt p{font-size:20px;line-height:1.4}
   #stage.ancho .puntos{margin-top:10px}
-  #stage.ancho .sl-logos{gap:14px}
+  #stage.ancho .sl-logos{gap:16px}
   #stage.ancho .em-tit{font-size:30px;line-height:40px}
-  #stage.ancho .em-rej{gap:14px}
-  #stage.ancho .em-cel{padding:18px;border-radius:24px}
+  #stage.ancho .em-cel{padding:max(4px,min(18px,9%));border-radius:min(24px,18%)}
   #stage.ancho .nt.nueva span::before{padding:0 10px;border-radius:12px;font-size:16px;vertical-align:4px}
   #stage.ancho .nt-vacio{font-size:24px}
   #stage.ancho .estado{right:48px;bottom:10px;font-size:14px}
@@ -255,11 +258,15 @@
 </svg>
   </header>
 
+  <section class="rotor">
+    <div class="carrusel" id="carrusel"><div class="pista" id="pista">
+      <!-- Pantalla de inicio: reloj, tiempo y noticias (las noticias rotan dentro de esta pantalla) -->
+      <div class="sl sl-inicio" id="inicio">
   <section class="bloque">
     <div class="marco marco-reloj">
-      <div class="hora"><span id="hm">--:--</span></div>
-      <div class="fecha" id="fecha"></div>
-      <div class="fiesta" id="fiesta"></div>
+      <div class="hora"><span data-k="hm">--:--</span></div>
+      <div class="fecha" data-k="fecha"></div>
+      <div class="fiesta" data-k="fiesta"></div>
       <svg class="acebo nv acebo-1" viewBox="0 0 62 46" aria-hidden="true">
         <g id="h1" transform="translate(31 30)">
           <g transform="rotate(-28) scale(.95)"><path d="M0,0 C3,-5 6,-7 9,-6 C10,-10 14,-10 16,-7 C19,-11 23,-9 24,-5 C28,-6 32,-3 36,0 C32,3 28,6 24,5 C23,9 19,11 16,7 C14,10 10,10 9,6 C6,7 3,5 0,0Z" fill="#1f7a3d"/><path d="M3,0 L33,0" stroke="#4fbf72" stroke-width="1.2" stroke-linecap="round" fill="none"/></g>
@@ -273,11 +280,11 @@
     <div class="marco marco-tiempo">
       <div class="ciudad">ALMERÍA</div>
       <div class="t-fila">
-        <span class="icono" id="icono"></span>
-        <span class="temp"><span id="temp">--</span><sup>°C</sup></span>
+        <span class="icono" data-k="icono"></span>
+        <span class="temp"><span data-k="temp">--</span><sup>°C</sup></span>
       </div>
-      <div class="desc" id="desc">Cargando clima…</div>
-      <div class="rango" id="rango"></div>
+      <div class="desc" data-k="desc">Cargando clima…</div>
+      <div class="rango" data-k="rango"></div>
       <svg class="acebo nv acebo-2" viewBox="0 0 62 46" aria-hidden="true">
         <g id="h2" transform="translate(31 30)">
           <g transform="rotate(-28) scale(.95)"><path d="M0,0 C3,-5 6,-7 9,-6 C10,-10 14,-10 16,-7 C19,-11 23,-9 24,-5 C28,-6 32,-3 36,0 C32,3 28,6 24,5 C23,9 19,11 16,7 C14,10 10,10 9,6 C6,7 3,5 0,0Z" fill="#1f7a3d"/><path d="M3,0 L33,0" stroke="#4fbf72" stroke-width="1.2" stroke-linecap="round" fill="none"/></g>
@@ -289,9 +296,8 @@
       </svg>
     </div>
   </section>
-
-  <template id="tpl-cab">
-    <div class="nt-cab"><b>Últimas noticias</b><svg role="img" aria-label="AenVerde" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225.32 206.57">
+        <div class="nt-zona" id="ntzona">
+          <div class="nt-cab"><b>Últimas noticias</b><svg role="img" aria-label="AenVerde" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 225.32 206.57">
   <defs>
     <style>
       .av-1 {
@@ -313,11 +319,13 @@
     </g>
   </g>
 </svg></div>
-  </template>
-  <section class="rotor">
-    <div class="carrusel" id="carrusel"><div class="pista" id="pista"><div class="nt-vacio">Cargando…</div></div></div>
+          <div class="nt-carrusel" id="ncarrusel"><div class="nt-pista" id="npista"><div class="nt-vacio">Cargando noticias…</div></div></div>
+        </div>
+      </div>
+    </div></div>
     <div class="puntos" id="puntos"></div>
   </section>
+
 
   <div class="estado" id="estado"></div>
 </div>
@@ -443,6 +451,8 @@ const TZ = 'Europe/Madrid';
 // Ajuste a la ventana. El alto es siempre 1032 px; el ancho se adapta a la proporción de la ventana entre
 // ANCHO_MIN (pantalla de 344×1032) y ANCHO_MAX (pantalla de 688×1032). Con ANCHO_AMPLIO o más se usa el diseño ancho.
 const ANCHO_MIN = 344, ANCHO_MAX = 688, ANCHO_AMPLIO = 600, ALTO = 1032;
+// Reloj y tiempo existen dos veces (pantalla de inicio y su copia para el bucle): se actualizan todas las copias
+function poner(k, v, html){ for(const e of document.querySelectorAll('[data-k="' + k + '"]')) html ? e.innerHTML = v : e.textContent = v; }
 let anchoStage = ANCHO_MIN, decoListo = false, appListo = false;
 const esAncho = () => anchoStage >= ANCHO_AMPLIO;
 function ajustar(){
@@ -506,10 +516,8 @@ async function sincronizarHora(){
 // Reloj (siempre en la zona TZ, con independencia de la zona y la hora del equipo)
 function reloj(){
   const now = new Date(Date.now() + desfase);
-  document.getElementById('hm').textContent =
-    now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:TZ});
-  document.getElementById('fecha').textContent =
-    now.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});
+  poner('hm', now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:TZ}));
+  poner('fecha', now.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:TZ}));
   fiesta(now);
 }
 /* ====== NAVIDAD ====== */
@@ -552,7 +560,7 @@ function fiesta(now){
     document.getElementById('stage').classList.toggle('navidad', on);
     if(on) nieveStart(); else nieveStop();
   }
-  if(on) document.getElementById('fiesta').textContent = saludoFiesta(p.year, p.month, p.day);
+  if(on) poner('fiesta', saludoFiesta(p.year, p.month, p.day));
 }
 
 // Guirnalda de luces: festones con bombillas que titilan (se redibuja al cambiar el ancho)
@@ -654,25 +662,25 @@ async function clima(){
     const r = await fetch(url); if(!r.ok) throw new Error(r.status);
     const d = await r.json(), c = d.current;
     const [ico, txt] = w(c.weather_code);
-    document.getElementById('temp').textContent = Math.round(c.temperature_2m);
-    document.getElementById('desc').textContent = txt;
-    document.getElementById('icono').textContent = ico;
-    document.getElementById('rango').innerHTML =
-      `<span class="mn">Mín ${Math.round(d.daily.temperature_2m_min[0])}°</span> · <span class="mx">Máx ${Math.round(d.daily.temperature_2m_max[0])}°</span>`;
+    poner('temp', Math.round(c.temperature_2m));
+    poner('desc', txt);
+    poner('icono', ico);
+    poner('rango', `<span class="mn">Mín ${Math.round(d.daily.temperature_2m_min[0])}°</span> · <span class="mx">Máx ${Math.round(d.daily.temperature_2m_max[0])}°</span>`, true);
     document.getElementById('estado').textContent = '';
   }catch(e){
-    document.getElementById('desc').textContent = 'Sin datos del clima';
+    poner('desc', 'Sin datos del clima');
     document.getElementById('estado').textContent = 'No se pudo actualizar. Reintentando…';
   }
 }
 clima(); setInterval(clima, REFRESCO_MIN*60*1000);
 
-/* ====== ROTACIÓN DE BLOQUES: noticias + secciones de logos ====== */
-// El área inferior es una única pista deslizante con varios bloques, uno detrás de otro:
-//   1) Últimas noticias  (noticias.json, lo genera GitHub Actions a partir del feed de aenverde.es)
-//   2) Secciones de logos (se configuran en admin.html y se leen de logos.json o del navegador)
-// Al llegar a la última diapositiva de un bloque se desliza al siguiente; tras el último, vuelve a las noticias.
-// Si no hay logos configurados, solo se muestran las noticias (como antes).
+/* ====== ROTACIÓN DE PANTALLAS ====== */
+// Debajo de la cabecera hay una pista deslizante de pantallas completas, una detrás de otra:
+//   1) Inicio: reloj, tiempo y últimas noticias (noticias.json, lo genera GitHub Actions a partir del feed de aenverde.es).
+//      Las noticias rotan dentro de esta pantalla; al terminar la última se desliza a la siguiente pantalla.
+//   2) Secciones de logos (se configuran en admin.html y se leen de logos.json o del navegador): una pantalla por
+//      página, a todo el alto. En pantalla ancha cada pantalla junta dos páginas.
+// Tras la última pantalla se vuelve al inicio. Sin logos configurados, solo hay inicio (como antes).
 const NOTICIAS_JSON = 'noticias.json';
 const NUM_NOTICIAS = 5, REFRESCO_NOTICIAS_MIN = 10, SEG_POR_NOTICIA = 8;
 // logos.json se genera desde admin.html. Si también hay cambios en este navegador (localStorage), gana lo más reciente.
@@ -681,26 +689,44 @@ const TIMEOUT_CARGA_MS = 8000;
 const pista = document.getElementById('pista');
 const puntos = document.getElementById('puntos');
 const carrusel = document.getElementById('carrusel');
+const inicio = document.getElementById('inicio');
+const ntzona = document.getElementById('ntzona');
+const npista = document.getElementById('npista');
+const ncarrusel = document.getElementById('ncarrusel');
 
-let slides = [], pos = 0, total = 0, temporizador = null, firma = null, bloqueActual = null;
+let pantallas = [], pos = 0, total = 0, temporizador = null, firma = null;
+let npos = 0, nTotal = 0;                   // posición y número de noticias dentro de la pantalla de inicio
 let noticiasLista = null, noticiasError = false, vistas = null, configLogos = null;
 let cargadoNoticias = false, cargadoLogos = false;
 
-/* --- pista deslizante --- */
+/* --- puntos: noticias en el inicio, páginas de la sección en las pantallas de logos --- */
 function actualizarPuntos(){
-  const i = total ? pos % total : 0, b = slides[i] ? slides[i].bloque : null;
-  if(b !== bloqueActual){                      // los puntos muestran solo las diapositivas del bloque actual
-    bloqueActual = b;
-    const n = slides.filter(s => s.bloque === b).length;
+  const p = total ? pantallas[pos % total] : null;
+  let n = 0, k = 0;
+  if(p && p.tipo === 'inicio'){ n = nTotal; k = nTotal ? npos % nTotal : 0; }
+  else if(p){ const mias = pantallas.filter(x => x.bloque === p.bloque); n = mias.length; k = mias.indexOf(p); }
+  if(puntos.children.length !== (n > 1 ? n : 0))
     puntos.replaceChildren(...(n > 1 ? Array.from({length:n}, () => document.createElement('i')) : []));
-  }
-  const k = slides.slice(0, i).filter(s => s.bloque === b).length;
   [...puntos.children].forEach((d, j) => d.classList.toggle('act', j === k));
 }
+
+/* --- noticias dentro de la pantalla de inicio --- */
+function moverNoticia(p, animar = true){
+  npista.style.transition = animar ? '' : 'none';
+  npista.style.transform = `translateX(-${p * 100}%)`;
+  npos = p;
+  actualizarPuntos();
+  if(!animar){ void npista.offsetWidth; npista.style.transition = ''; }
+}
+// Al terminar el desplazamiento hasta el duplicado final, se vuelve a la primera noticia sin que se note
+npista.addEventListener('transitionend', e => { if(e.target === npista && nTotal > 1 && npos === nTotal) moverNoticia(0, false); });
+
+/* --- pista de pantallas --- */
 function mover(p, animar = true){
   pista.style.transition = animar ? '' : 'none';
   pista.style.transform = `translateX(-${p * 100}%)`;
   pos = p;
+  if(total && p % total === 0 && pantallas[0].tipo === 'inicio') moverNoticia(0, false);   // el inicio siempre empieza en la primera noticia
   actualizarPuntos();
   if(!animar){ void pista.offsetWidth; pista.style.transition = ''; }
 }
@@ -716,11 +742,19 @@ function anterior(){
   mover(pos - 1);
   programar();
 }
-function programar(){                   // cada diapositiva dura lo que indica su bloque/sección
-  clearTimeout(temporizador);
-  if(total > 1) temporizador = setTimeout(siguiente, slides[pos % total].seg * 1000);
+// Cada paso dura lo que indica su pantalla: una noticia en el inicio, una página en los logos
+function avanzar(){
+  const p = pantallas[pos % total];
+  if(p.tipo === 'inicio' && nTotal > 1 && npos % nTotal < nTotal - 1){ moverNoticia(npos % nTotal + 1); return programar(); }
+  if(total > 1) return siguiente();
+  if(p.tipo === 'inicio' && nTotal > 1){ moverNoticia(nTotal); programar(); }   // única pantalla: las noticias dan la vuelta
 }
-// Al terminar el desplazamiento hasta el duplicado final, se vuelve a la primera sin que se note
+function programar(){
+  clearTimeout(temporizador);
+  const p = total ? pantallas[pos % total] : null;
+  if(p && (total > 1 || (p.tipo === 'inicio' && nTotal > 1))) temporizador = setTimeout(avanzar, p.seg * 1000);
+}
+// Al terminar el desplazamiento hasta el duplicado final, se vuelve a la primera pantalla sin que se note
 pista.addEventListener('transitionend', e => { if(e.target === pista && pos === total) mover(0, false); });
 
 // Deslizar con el dedo o el ratón
@@ -776,7 +810,7 @@ function urlQR(x){
 }
 // Si el contenido de una noticia no cabe, primero se reduce la imagen, luego la descripción; nunca se recorta el titular
 function ajustarNoticias(){
-  for(const n of pista.querySelectorAll('.nt')){
+  for(const n of npista.querySelectorAll('.nt')){
     n.classList.remove('c1','c2');
     const im = n.querySelector('img');
     if(im) im.style.height = '';
@@ -791,15 +825,8 @@ function ajustarNoticias(){
 }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarNoticias());
 // El alto disponible cambia si el bloque del clima crece (descripción más larga) o al cargar la fuente
-if(typeof ResizeObserver !== 'undefined') new ResizeObserver(() => ajustarNoticias()).observe(carrusel);
+if(typeof ResizeObserver !== 'undefined') new ResizeObserver(() => ajustarNoticias()).observe(ncarrusel);
 
-function slideNoticia(x){
-  const d = document.createElement('div'); d.className = 'sl sl-nt';
-  d.append(document.getElementById('tpl-cab').content.cloneNode(true), crearNoticia(x, x.nueva));
-  return d;
-}
-
-/* --- bloque: secciones de logos --- */
 // En la pantalla ancha (688 px) cada diapositiva junta varias páginas estrechas, una al lado de otra:
 // los huecos tienen el mismo tamaño que en la pantalla de 344 px y la configuración del panel no cambia.
 const PAGINAS_ANCHO = 2;
@@ -809,6 +836,7 @@ function slideLogos(s, paginas, mapa){
   const rej = document.createElement('div'); rej.className = 'em-rej';
   const k = paginas.length, cols = s.columnas * k;
   rej.style.setProperty('--cols', cols); rej.style.setProperty('--filas', s.filas);
+  rej.style.setProperty('--gap', (s.filas > 6 || s.columnas > 3 ? 8 : 12) + 'px');   // rejillas densas: huecos más juntos
   for(let r = 0; r < s.filas; r++) for(let c = 0; c < cols; c++){
     const p = paginas[Math.floor(c / s.columnas)];
     const l = mapa.get(p[r * s.columnas + (c % s.columnas)]);
@@ -865,14 +893,32 @@ async function cargarLogos(){
   cargadoLogos = true;
 }
 
-/* --- montaje de la pista con todos los bloques --- */
-function diapositivas(){
-  const ds = [];
-  const cfg = configLogos, extra = (cfg && cfg.noticias) || {};
-  if(extra.activo !== false && noticiasLista && noticiasLista.length){
-    const seg = Math.max(3, +extra.segundos || SEG_POR_NOTICIA);
-    noticiasLista.forEach(x => ds.push({bloque:'noticias', seg, build:() => slideNoticia(x)}));
+/* --- montaje --- */
+const mostrarNoticias = () => !(configLogos && configLogos.noticias && configLogos.noticias.activo === false);
+function montarNoticias(){
+  const lista = mostrarNoticias() && noticiasLista ? noticiasLista : [];
+  nTotal = lista.length;
+  ntzona.style.display = mostrarNoticias() ? '' : 'none';
+  if(!nTotal){
+    const txt = !cargadoNoticias ? 'Cargando noticias…' : noticiasError ? 'No se han podido cargar las noticias.' : 'Todavía no hay noticias.';
+    npista.replaceChildren(Object.assign(document.createElement('div'), {className:'nt-vacio', textContent:txt}));
+    return moverNoticia(0, false);
   }
+  const nodos = lista.map(x => crearNoticia(x, x.nueva));
+  if(nTotal > 1) nodos.push(crearNoticia(lista[0], lista[0].nueva));   // duplicado final para el bucle
+  npista.replaceChildren(...nodos);
+  moverNoticia(Math.min(npos % nTotal, nTotal - 1), false);
+}
+// Copia de la pantalla de inicio para el duplicado final del bucle (sin ids repetidos)
+function copiaInicio(){
+  moverNoticia(0, false);
+  const c = inicio.cloneNode(true);
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  return c;
+}
+function diapositivas(){
+  const ds = [], cfg = configLogos, extra = (cfg && cfg.noticias) || {};
+  const logos = [];
   if(cfg){
     const mapa = new Map(cfg.logos.map(l => [l.id, l]));
     cfg.secciones.forEach(s => {
@@ -883,28 +929,25 @@ function diapositivas(){
       const k = esAncho() ? PAGINAS_ANCHO : 1;
       for(let i = 0; i < pags.length; i += k){
         const grupo = pags.slice(i, i + k);
-        ds.push({bloque:'sec:' + s.id, seg, build:() => slideLogos(sec, grupo, mapa)});
+        logos.push({tipo:'logos', bloque:'sec:' + s.id, seg, build:() => slideLogos(sec, grupo, mapa)});
       }
     });
   }
-  return ds;
+  // La pantalla de inicio se muestra salvo que se desactive en el panel; sin ninguna otra pantalla, siempre
+  if(extra.activo !== false || !logos.length)
+    ds.push({tipo:'inicio', bloque:'inicio', seg:Math.max(3, +extra.segundos || SEG_POR_NOTICIA), build:dup => dup ? copiaInicio() : inicio});
+  return ds.concat(logos);
 }
 function reconstruir(){
-  const f = JSON.stringify([noticiasLista, configLogos, cargadoNoticias && cargadoLogos, esAncho()]);
+  const f = JSON.stringify([noticiasLista, noticiasError, configLogos, cargadoNoticias && cargadoLogos, esAncho()]);
   if(f === firma) return;                       // sin cambios: no reiniciar la rotación
   firma = f;
   clearTimeout(temporizador);
+  montarNoticias();
   const ds = diapositivas();
-  slides = ds; total = ds.length; bloqueActual = null;
-  if(!total){
-    const txt = !(cargadoNoticias && cargadoLogos) ? 'Cargando…'
-      : noticiasError ? 'No se han podido cargar las noticias.' : 'Todavía no hay contenido.';
-    pista.replaceChildren(Object.assign(document.createElement('div'), {className:'nt-vacio', textContent:txt}));
-    puntos.replaceChildren(); mover(0, false);
-    return;
-  }
+  pantallas = ds; total = ds.length;
   const nodos = ds.map(d => d.build());
-  if(total > 1) nodos.push(ds[0].build());      // duplicado final para el bucle infinito
+  if(total > 1) nodos.push(ds[0].build(true));  // duplicado final para el bucle infinito
   pista.replaceChildren(...nodos);
   ajustarNoticias();
   mover(Math.min(pos % total, total - 1), false);
