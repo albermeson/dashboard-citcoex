@@ -100,8 +100,12 @@
   /* Pantallas de logos: título y rejilla ocupan todo el alto disponible */
   .sl-logos{gap:12px;padding-top:12px}
   .em-tit{flex:none;text-align:center;color:var(--tinta);font-size:22px;font-weight:700;line-height:30px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .em-rej{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--filas),minmax(0,1fr));gap:var(--gap,12px)}
-  .em-cel{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:max(4px,min(14px,9%));background:#fff;border:1px solid var(--linea);border-radius:min(20px,18%);corner-shape:squircle;box-shadow:0 1px 2px rgba(34,30,32,.04),0 4px 12px -6px rgba(0,159,174,.18),0 8px 18px -10px rgba(34,30,32,.12)}
+  .em-zona{flex:1;min-height:0;container-type:size}
+  .em-rej{height:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--filas),minmax(0,1fr));gap:var(--gap,12px)}
+  /* Página con pocos logos (p. ej. la última): solo se dibujan las filas ocupadas y los huecos crecen en proporción
+     al ancho (hasta ~0,65 de alto/ancho), en vez de quedarse del tamaño de una página llena con media pantalla vacía */
+  .em-rej.dispersa{grid-template-rows:repeat(var(--filas),min(calc((100cqh - (var(--filas) - 1) * var(--gap,12px)) / var(--filas)),calc((100cqw - (var(--cols) - 1) * var(--gap,12px)) / var(--cols) * .65)));align-content:start}
+  .em-cel{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:max(4px,min(14px,9%));padding:max(3px,min(12px,calc(10cqh / var(--filas)),calc(10cqw / var(--cols))));background:#fff;border:1px solid var(--linea);border-radius:min(20px,18%);corner-shape:squircle;box-shadow:0 1px 2px rgba(34,30,32,.04),0 4px 12px -6px rgba(0,159,174,.18),0 8px 18px -10px rgba(34,30,32,.12)}
   .em-cel.vacia{visibility:hidden}
   .em-cel img{display:block;max-width:100%;max-height:100%;object-fit:contain}
 
@@ -175,7 +179,7 @@
   #stage.ancho .puntos{margin-top:10px}
   #stage.ancho .sl-logos{gap:16px}
   #stage.ancho .em-tit{font-size:30px;line-height:40px}
-  #stage.ancho .em-cel{padding:max(4px,min(18px,9%));border-radius:min(24px,18%)}
+  #stage.ancho .em-cel{padding:max(4px,min(18px,9%));padding:max(3px,min(14px,calc(10cqh / var(--filas)),calc(10cqw / var(--cols))));border-radius:min(24px,18%)}
   #stage.ancho .nt.nueva span::before{padding:0 10px;border-radius:12px;font-size:16px;vertical-align:4px}
   #stage.ancho .nt-vacio{font-size:24px}
   #stage.ancho .estado{right:48px;bottom:10px;font-size:14px}
@@ -833,18 +837,23 @@ const PAGINAS_ANCHO = 2;
 function slideLogos(s, paginas, mapa){
   const d = document.createElement('div'); d.className = 'sl sl-logos';
   if(s.titulo){ const t = document.createElement('div'); t.className = 'em-tit'; t.textContent = s.titulo; d.append(t); }
-  const rej = document.createElement('div'); rej.className = 'em-rej';
   const k = paginas.length, cols = s.columnas * k;
-  rej.style.setProperty('--cols', cols); rej.style.setProperty('--filas', s.filas);
+  // filas realmente ocupadas (la más baja con logo de entre las páginas que se juntan)
+  let usadas = 1;
+  paginas.forEach(p => p.forEach((id, i) => { if(mapa.has(id)) usadas = Math.max(usadas, Math.floor(i / s.columnas) + 1); }));
+  const dispersa = usadas < s.filas, filas = dispersa ? usadas : s.filas;
+  const zona = document.createElement('div'); zona.className = 'em-zona';
+  const rej = document.createElement('div'); rej.className = 'em-rej' + (dispersa ? ' dispersa' : '');
+  rej.style.setProperty('--cols', cols); rej.style.setProperty('--filas', filas);
   rej.style.setProperty('--gap', (s.filas > 6 || s.columnas > 3 ? 8 : 12) + 'px');   // rejillas densas: huecos más juntos
-  for(let r = 0; r < s.filas; r++) for(let c = 0; c < cols; c++){
+  for(let r = 0; r < filas; r++) for(let c = 0; c < cols; c++){
     const p = paginas[Math.floor(c / s.columnas)];
     const l = mapa.get(p[r * s.columnas + (c % s.columnas)]);
     const cel = document.createElement('div'); cel.className = 'em-cel' + (l ? '' : ' vacia');
     if(l){ const im = new Image(); im.src = l.src; im.alt = l.nombre || ''; im.draggable = false; cel.append(im); }
     rej.append(cel);
   }
-  d.append(rej);
+  zona.append(rej); d.append(zona);
   return d;
 }
 
