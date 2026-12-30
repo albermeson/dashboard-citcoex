@@ -826,6 +826,13 @@ function ajustarNoticias(){
     if(sobra()) n.classList.add('c1');
     if(sobra()) n.classList.add('c2');
   }
+  refrescarCopia();
+}
+// La copia de la pantalla de inicio (duplicado final del bucle) se hace a partir de la pantalla ya ajustada.
+// Si se hiciera antes, sus noticias saldrían sin ajustar y se verían cortadas durante el deslizamiento de vuelta al inicio.
+function refrescarCopia(){
+  if(total < 2 || pantallas[0].tipo !== 'inicio' || pos === total || pista.children.length !== total + 1) return;
+  pista.replaceChild(pantallas[0].build(true), pista.lastElementChild);
 }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarNoticias());
 // El alto disponible cambia si el bloque del clima crece (descripción más larga) o al cargar la fuente
@@ -920,9 +927,10 @@ function montarNoticias(){
 }
 // Copia de la pantalla de inicio para el duplicado final del bucle (sin ids repetidos)
 function copiaInicio(){
-  moverNoticia(0, false);
   const c = inicio.cloneNode(true);
   c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  const np = c.querySelector('.nt-pista');            // la copia enseña siempre la primera noticia
+  np.style.transition = 'none'; np.style.transform = 'translateX(0)';
   return c;
 }
 function diapositivas(){
@@ -955,10 +963,9 @@ function reconstruir(){
   montarNoticias();
   const ds = diapositivas();
   pantallas = ds; total = ds.length;
-  const nodos = ds.map(d => d.build());
-  if(total > 1) nodos.push(ds[0].build(true));  // duplicado final para el bucle infinito
-  pista.replaceChildren(...nodos);
+  pista.replaceChildren(...ds.map(d => d.build()));
   ajustarNoticias();
+  if(total > 1) pista.append(ds[0].build(true));   // duplicado final para el bucle infinito (tras ajustar las noticias)
   mover(Math.min(pos % total, total - 1), false);
   programar();
 }
